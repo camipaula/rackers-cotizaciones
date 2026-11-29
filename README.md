@@ -2,6 +2,12 @@
 
 Aplicación web del proceso ideal de cotización de racks estándar: los 7 procesos, del formulario del cliente a la propuesta en PDF, atados a un código único (CLI / COT).
 
+## Direcciones
+
+- App: https://rackers-cotizaciones.vercel.app
+- Formulario del cliente (para WhatsApp): https://rackers-cotizaciones.vercel.app/#/solicitar
+- Código: https://github.com/camipaula/rackers-cotizaciones (privado). Cada cambio subido a `main` se publica solo en Vercel.
+
 ## Dos modos
 
 - **Demostración** (`js/config.js` vacío): todo queda en el navegador y el rol se elige con «Ver como».
