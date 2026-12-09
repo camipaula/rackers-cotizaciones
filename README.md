@@ -1,6 +1,6 @@
 # Rackers · Sistema de cotizaciones (proceso ideal TO-BE)
 
-Aplicación web del proceso ideal de cotización de racks estándar: los 7 procesos, del formulario del cliente a la propuesta en PDF, atados a un código único (CLI / COT).
+Aplicación web del proceso ideal de cotización de racks estándar: las 6 etapas, del formulario del cliente a la propuesta en PDF, atados a un código único (CLI / COT).
 
 ## Direcciones
 
@@ -10,6 +10,7 @@ Aplicación web del proceso ideal de cotización de racks estándar: los 7 proce
 
 ## Dos modos
 
+- **Prueba rápida sin tocar la nube:** agrega `?demo` a la dirección (ej. `https://rackers-cotizaciones.vercel.app/?demo`) y se abre el modo demostración.
 - **Demostración** (`js/config.js` vacío): todo queda en el navegador y el rol se elige con «Ver como».
 - **Nube** (`js/config.js` con los datos de Supabase): datos compartidos, inicio de sesión, archivos en la nube y cambios en vivo. Para publicarla en internet, sigue [GUIA-PUBLICAR.md](GUIA-PUBLICAR.md).
 
@@ -39,21 +40,13 @@ Recorrido completo:
 
 «Catálogos» permite exportar/importar todos los datos en JSON y restablecer la demostración.
 
-## Datos ilustrativos que hay que reemplazar
+## Versión 2 (diciembre 2026)
 
-Se cargan en **Catálogos** (o en `js/catalogo.js`):
-
-| Qué | Dónde |
-|---|---|
-| Catálogo de módulos estándar (largo, alto, fondo, perfil, viga, capacidad por nivel) | Módulos estándar |
-| Precios de cada componente (base del Excel actual) | Componentes y precios |
-| Montacargas estándar (giro, pasillo, operación, A/B/C) | Montacargas estándar |
-| Medidas de pallet y caja para las listas | Listas desplegables |
-| Accesorios y precios; colores de catálogo | Accesorios / Listas |
-| Servicios adicionales (fosfato, transporte) | Servicios adicionales |
-| Textos de pago y garantía, IVA | Parámetros de la propuesta |
-
-Las reglas para proponer el módulo (`js/reglas.js` → `evaluarModulos`) también son provisionales: 2 pallets por nivel, frente ≥ 2 × longitud + 300 mm, fondo ±, altura libre − 200 mm y hueco ≥ altura de la carga + 150 mm. Se ajustan cuando la empresa entregue sus criterios.
+- Catálogo cargado de `Rackers_Selector.xlsx` y `Base_Datos_.xlsx`: 10 configuraciones estándar por nivel (RS/RM), marcos, vigas, apoyos, pallets, cajas, montacargas, accesorios, servicios y holguras.
+- Lo que la empresa aún no pasó (precios de vigas y marcos, recetas M55, seguros RM) queda **pendiente** (vacío, no cero) y se completa en Catálogos.
+- Parámetro **Modo**: Simulación (elige por carga objetivo) u Operativo (solo configuraciones aprobadas por Ingeniería; no deja enviar con pendientes).
+- Pestaña **Indicadores** (IND-01 a IND-05) con filtro por mes, año y cargo, y «Exportar a Excel».
+- En la nube, ejecutar una vez `supabase/cambios-v2.sql` en el SQL Editor (acepta cédula y evita solicitudes duplicadas).
 
 ## Estructura
 

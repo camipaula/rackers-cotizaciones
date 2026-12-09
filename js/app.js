@@ -4,10 +4,10 @@
 let panelNotif = false;
 
 const MENU = {
-  asesor:  [['bandeja', 'Bandeja'], ['agenda', 'Agenda de visitas'], ['solicitar', 'Formulario del cliente'], ['catalogos', 'Catálogos']],
-  diseno:  [['bandeja', 'Bandeja de diseño'], ['catalogos', 'Catálogos']],
-  jefe:    [['bandeja', 'Respaldos del comité']],
-  gerente: [['bandeja', 'Respaldos del comité'], ['control', 'Control de cotizaciones'], ['recordatorios', 'Recordatorios'], ['catalogos', 'Catálogos']],
+  asesor:  [['bandeja', 'Bandeja'], ['agenda', 'Agenda de visitas'], ['indicadores', 'Indicadores'], ['catalogos', 'Catálogos']],
+  diseno:  [['bandeja', 'Bandeja de diseño'], ['indicadores', 'Indicadores'], ['catalogos', 'Catálogos']],
+  jefe:    [['bandeja', 'Respaldos del comité'], ['indicadores', 'Indicadores']],
+  gerente: [['bandeja', 'Respaldos del comité'], ['control', 'Control de cotizaciones'], ['indicadores', 'Indicadores'], ['recordatorios', 'Recordatorios'], ['catalogos', 'Catálogos']],
   cliente: [['solicitar', 'Solicitar cotización']]
 };
 

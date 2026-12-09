@@ -1,7 +1,8 @@
 /* Modo NUBE: sincroniza la base local (DB) con Supabase.
    La app sigue trabajando sobre DB en memoria; aquí se detecta qué cambió y se sube. */
 const CFG = window.RACKERS_CONFIG || {};
-const MODO = CFG.supabaseUrl && CFG.supabaseAnonKey ? 'nube' : 'local';
+// ?demo en la dirección abre el modo demostración (datos solo en ese navegador), útil para probar sin tocar la nube
+const MODO = CFG.supabaseUrl && CFG.supabaseAnonKey && !/[?&]demo\b/.test(location.search) ? 'nube' : 'local';
 let SB = null;          // cliente de Supabase
 let SESION = null;      // sesión iniciada
 let PERFIL = null;      // { id, nombre, correo, rol }
@@ -60,12 +61,12 @@ async function cargarNube() {
     SB.from('catalogo').select('datos').eq('id', 1).maybeSingle()
   ]);
   for (const r of [cl, co, no, ca]) if (r.error) throw r.error;
-  let catalogo = ca.data?.datos;
-  if (!catalogo) {
-    catalogo = JSON.parse(JSON.stringify(window.CATALOGO_INICIAL));
-    await SB.from('catalogo').upsert({ id: 1, datos: catalogo });
-  }
-  DB = { version: 1, seq: { cli: 0, cot: 0 }, clientes: cl.data.map(r => r.datos), cots: co.data.map(r => r.datos), notifs: no.data.map(r => r.datos), catalogo };
+  // Catálogo nuevo o de una versión anterior: se sube el de la versión actual
+  const m = migrarCatalogo(ca.data?.datos);
+  const catalogo = m.cat;
+  if (m.cambio) await SB.from('catalogo').upsert({ id: 1, datos: catalogo });
+  const sinRepetir = lista => lista.filter((c, i, a) => a.findIndex(x => x.id === c.id) === i);
+  DB = { version: 2, seq: { cli: 0, cot: 0 }, clientes: cl.data.map(r => r.datos), cots: sinRepetir(co.data.map(r => r.datos)), notifs: no.data.map(r => r.datos), catalogo };
   DB.cots.sort((a, b) => a.id.localeCompare(b.id));
   tomarFoto();
 }

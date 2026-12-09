@@ -1,9 +1,39 @@
-/* Proceso 1 · Formulario del cliente (lo abre el enlace que envía el asesor por WhatsApp). */
-window.FC = {};
+/* Etapa 1 · Formulario del cliente (lo abre el enlace que envía el asesor por WhatsApp). */
+window.FC = { pais: '+593' };
 window.FC_RES = null;
 
 const radios = (k, lista, obj, rr = true) => `<div class="seg" role="radiogroup">${lista.map(o =>
   `<label><input type="radio" name="${k}" value="${esc(o)}" data-k="${k}" ${rr ? 'data-rr' : ''} ${obj[k] === o ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div>`;
+
+/* ---------- Validaciones (Ecuador) ---------- */
+const PROVINCIA_OK = p => (p >= 1 && p <= 24) || p === 30;
+function cedulaValida(ci) {
+  if (!/^\d{10}$/.test(ci)) return false;
+  if (!PROVINCIA_OK(Number(ci.slice(0, 2))) || Number(ci[2]) >= 6) return false;
+  let suma = 0;
+  for (let i = 0; i < 9; i++) { let v = Number(ci[i]) * (i % 2 === 0 ? 2 : 1); if (v > 9) v -= 9; suma += v; }
+  return (10 - (suma % 10)) % 10 === Number(ci[9]);
+}
+// Devuelve '' si es válida o el motivo si no lo es
+function validarIdentificacion(v) {
+  const x = String(v || '').replace(/\s|-/g, '');
+  if (!/^\d+$/.test(x)) return 'La cédula o el RUC solo lleva números.';
+  if (x.length === 10) return cedulaValida(x) ? '' : 'La cédula no es válida: revisa los 10 dígitos.';
+  if (x.length !== 13) return 'Escribe la cédula (10 dígitos) o el RUC (13 dígitos).';
+  if (!PROVINCIA_OK(Number(x.slice(0, 2)))) return 'El RUC no es válido: los dos primeros dígitos no corresponden a una provincia.';
+  const t = Number(x[2]);
+  if (t < 6) return cedulaValida(x.slice(0, 10)) && x.slice(10) !== '000' ? '' : 'El RUC no es válido: revisa los 13 dígitos.';
+  if (t === 6) return x.slice(9) !== '0000' ? '' : 'El RUC no es válido.';
+  if (t === 9) return x.slice(10) !== '000' ? '' : 'El RUC no es válido.';
+  return 'El RUC no es válido: el tercer dígito no corresponde a persona natural, sociedad ni entidad pública.';
+}
+function validarTelefono(pais, num) {
+  const x = String(num || '').replace(/[\s()-]/g, '');
+  if (!/^\d+$/.test(x)) return 'El teléfono solo lleva números.';
+  if (pais === '+593') return /^09\d{8}$/.test(x) || /^0[2-7]\d{7}$/.test(x) ? '' : 'Celular de 10 dígitos que empiece en 09 (o fijo de 9 dígitos con código de provincia).';
+  return x.length >= 7 && x.length <= 15 ? '' : 'El teléfono debe tener entre 7 y 15 dígitos.';
+}
+const CORREO_RE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
 
 VISTAS.solicitar = () => {
   const f = window.FC;
@@ -16,10 +46,9 @@ VISTAS.solicitar = () => {
       <div class="card exito">
         <div class="circ">✓</div>
         <h2>Solicitud recibida · ${esc(c.id)}</h2>
-        <p class="sub">Cliente ${esc(c.cli)} · te llega la confirmación por correo a ${esc(c.correo)}.<br>Un asesor comercial te contactará para agendar la visita.</p>
+        <p class="sub">Guarda este código. Un asesor comercial te contactará para agendar la visita${c.correo ? ` y te escribirá a ${esc(c.correo)}` : ''}.</p>
         ${c.ambiente && c.ambiente !== 'Temperatura ambiente' ? `<div class="alerta al"><span>⚠</span><div>Por el ambiente <b>${esc(c.ambiente.toLowerCase())}</b>, tu rack lleva un paso extra de preparación del metal (fosfato) para que no se descascare.</div></div>` : ''}
-        <div class="fila"><button class="btn sec" data-act="otraSolicitud">Enviar otra solicitud</button>
-        ${interno ? `<a class="btn" href="#/cot/${esc(c.id)}">Ver el expediente</a>` : ''}</div>
+        <div class="fila"><button class="btn sec" data-act="otraSolicitud">Enviar otra solicitud</button></div>
       </div></div></div>`;
   }
   const campo = (k, l, tipo = 'text', extra = '') => `<label class="campo"><span>${l} <em>*</em></span><input id="fc-${k}" type="${tipo}" data-k="${k}" value="${esc(f[k] || '')}" ${extra}></label>`;
@@ -28,12 +57,14 @@ VISTAS.solicitar = () => {
       <h1>Solicitar cotización</h1><p>Racks estándar para bodegas, galpones y locales. Llena tus datos una sola vez.</p>${volver}</div>
     <div class="card"><h3>Datos de la empresa</h3>
       <div class="grid2">
-        ${campo('razon', 'Razón social')}
-        ${campo('ruc', 'RUC', 'text', 'inputmode="numeric" maxlength="13" placeholder="13 dígitos"')}
+        ${campo('razon', 'Razón social o nombre')}
+        ${campo('ruc', 'RUC o cédula', 'text', 'inputmode="numeric" maxlength="13" placeholder="10 dígitos (cédula) o 13 (RUC)" autocomplete="off"')}
         ${campo('contacto', 'Contacto')}
         ${campo('cargo', 'Cargo')}
-        ${campo('telefono', 'Teléfono', 'tel')}
-        ${campo('correo', 'Correo', 'email')}
+        <div class="campo"><span>Teléfono <em>*</em></span><div class="tel">
+          <select id="fc-pais" data-k="pais" data-rr aria-label="Código de país">${opciones(OPCIONES.paises, f.pais || '+593', 'País')}</select>
+          <input id="fc-telefono" type="tel" inputmode="numeric" data-k="telefono" value="${esc(f.telefono || '')}" maxlength="${(f.pais || '+593') === '+593' ? 10 : 15}" placeholder="${(f.pais || '+593') === '+593' ? '09XXXXXXXX' : 'número'}" aria-label="Número de teléfono"></div></div>
+        ${campo('correo', 'Correo', 'email', 'autocomplete="email"')}
         ${campo('ciudad', 'Ciudad')}
         ${campo('direccion', 'Dirección')}
       </div></div>
@@ -59,20 +90,23 @@ VISTAS.solicitar = () => {
 
 ACC.enviarSolicitud = async el => {
   const f = window.FC, falta = [];
-  const nombres = { razon: 'Razón social', ruc: 'RUC', contacto: 'Contacto', cargo: 'Cargo', telefono: 'Teléfono', correo: 'Correo', ciudad: 'Ciudad', direccion: 'Dirección', alcance: 'Alcance del proyecto', edificacion: 'Tipo de edificación', ambiente: 'Condiciones ambientales' };
+  const nombres = { razon: 'Razón social o nombre', ruc: 'RUC o cédula', contacto: 'Contacto', cargo: 'Cargo', telefono: 'Teléfono', correo: 'Correo', ciudad: 'Ciudad', direccion: 'Dirección', alcance: 'Alcance del proyecto', edificacion: 'Tipo de edificación', ambiente: 'Condiciones ambientales' };
   Object.entries(nombres).forEach(([k, l]) => { if (!String(f[k] || '').trim()) falta.push(l); });
-  if (f.ruc && !/^\d{13}$/.test(f.ruc.trim())) falta.push('RUC válido (13 dígitos)');
-  if (f.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.correo.trim())) falta.push('Correo válido');
+  if (f.ruc) { const m = validarIdentificacion(f.ruc); if (m) falta.push(m); }
+  if (f.telefono) { const m = validarTelefono(f.pais || '+593', f.telefono); if (m) falta.push(m); }
+  if (f.correo && !CORREO_RE.test(f.correo.trim())) falta.push('El correo no tiene un formato válido (ej. nombre@empresa.com).');
   if (!f.politica) falta.push('Aceptar la política de datos personales');
   if (falta.length) {
-    document.getElementById('fc-err').innerHTML = `<div class="alerta er" role="alert"><span>!</span><div><b>Completa estos datos:</b><ul>${falta.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+    document.getElementById('fc-err').innerHTML = `<div class="alerta er" role="alert"><span>!</span><div><b>Revisa estos datos:</b><ul>${falta.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
     return;
   }
+  const envio = { ...f, ruc: f.ruc.replace(/\s|-/g, ''), correo: f.correo.trim(),
+    telefono: `${f.pais && f.pais !== 'otro' ? f.pais + ' ' : ''}${String(f.telefono).replace(/[\s()-]/g, '')}` };
   el.disabled = true; el.textContent = 'Enviando…';
   try {
-    window.FC_RES = await crearSolicitud(f);
-    window.FC = {};
-    if (MODO === 'nube' && DB && !DB.cots.some(c => c.id === window.FC_RES.id)) await cargarNube();
+    window.FC_RES = await crearSolicitud(envio);
+    window.FC = { pais: '+593' };
+    if (MODO === 'nube' && DB && SESION && !DB.cots.some(c => c.id === window.FC_RES.id)) await cargarNube();
   } catch (e) {
     el.disabled = false; el.textContent = 'Enviar solicitud';
     document.getElementById('fc-err').innerHTML = `<div class="alerta er" role="alert"><span>!</span><div>No se pudo enviar la solicitud. Revisa tu conexión e inténtalo otra vez.</div></div>`;
@@ -80,4 +114,4 @@ ACC.enviarSolicitud = async el => {
   }
   render(); window.scrollTo(0, 0);
 };
-ACC.otraSolicitud = () => { window.FC_RES = null; window.FC = {}; render(); };
+ACC.otraSolicitud = () => { window.FC_RES = null; window.FC = { pais: '+593' }; render(); };

@@ -109,13 +109,21 @@ declare
   v_ahora bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
   v_datos jsonb; v_cot_datos jsonb; v_amb text := f->>'ambiente';
 begin
-  if coalesce(trim(f->>'razon'),'') = '' or v_ruc !~ '^\d{13}$' or coalesce(trim(f->>'contacto'),'') = ''
+  if coalesce(trim(f->>'razon'),'') = '' or v_ruc !~ '^(\d{10}|\d{13})$' or coalesce(trim(f->>'contacto'),'') = ''
      or coalesce(trim(f->>'correo'),'') = '' or coalesce(f->>'alcance','') = '' or coalesce(f->>'edificacion','') = ''
      or coalesce(v_amb,'') = '' or coalesce((f->>'politica')::boolean, false) = false then
     raise exception 'Datos incompletos';
   end if;
 
   perform pg_advisory_xact_lock(424242);   -- códigos consecutivos sin choques
+
+  -- Doble envío: si el mismo cliente mandó otra solicitud hace menos de 10 minutos y nadie la tomó, se devuelve esa
+  select c.id, c.cli into v_cot, v_cli from public.cotizaciones c join public.clientes k on k.id = c.cli
+   where k.ruc = v_ruc and (c.datos->>'asesor') is null and (c.datos->'s'->>'recibida')::bigint > v_ahora - 600000
+   order by c.id desc limit 1;
+  if v_cot is not null then
+    return jsonb_build_object('id', v_cot, 'cli', v_cli, 'correo', f->>'correo', 'ambiente', v_amb);
+  end if;
 
   v_datos := jsonb_build_object(
     'razon', f->>'razon', 'ruc', v_ruc, 'contacto', f->>'contacto', 'cargo', f->>'cargo', 'telefono', f->>'telefono',

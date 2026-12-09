@@ -33,7 +33,7 @@ VISTAS.control = () => {
         </tbody></table></div>` : '<div class="vacio">No hay cotizaciones abiertas.</div>'}
       </div>
       <div style="display:grid;gap:16px">
-        <div class="card"><h3>Días promedio por proceso</h3>
+        <div class="card"><h3>Días promedio por etapa</h3>
           <div class="barras">${m.prom.map((x, i) => `<div class="b ${i === 0 ? 'max' : ''}"><span>${esc(x.k)}</span><span><i style="width:${Math.max(4, x.v / max * 100)}%"></i></span><span>${num1(x.v)}</span></div>`).join('')}</div>
           <div class="sub" style="margin-top:8px">El más lento en rojo: ahí conviene actuar primero.</div></div>
         <div class="card"><h3>Últimos movimientos <small>quién hizo qué y cuándo</small></h3>

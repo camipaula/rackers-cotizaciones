@@ -20,6 +20,8 @@ const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
 
 function hora(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function fecha(ts) { if (!ts) return '—'; const d = new Date(ts); return `${DIAS_C[d.getDay()]} ${d.getDate()} ${MESES_C[d.getMonth()]}`; }
+// «2 de diciembre a las 20:08»
+function fechaLarga(ts) { const d = new Date(ts); return `${d.getDate()} de ${MESES_L[d.getMonth()].toLowerCase()} a las ${hora(ts)}`; }
 function fechaHora(ts) { return ts ? `${fecha(ts)}, ${hora(ts)}` : '—'; }
 function hace(ts) {
   const m = Math.round((Date.now() - ts) / 60000);
