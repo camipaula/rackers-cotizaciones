@@ -84,11 +84,14 @@ VISTAS.solicitar = () => {
       <label class="check"><input type="checkbox" id="fc-pol" data-k="politica" ${f.politica ? 'checked' : ''}> Sí, acepto la política de datos personales</label>
     </div>
     <div id="fc-err"></div>
-    <button class="btn grande" data-act="enviarSolicitud">Enviar solicitud</button>
+    <button class="btn grande" data-act="enviarSolicitud" ${window.FC_ENVIANDO ? 'disabled' : ''}>${window.FC_ENVIANDO ? 'Enviando…' : 'Enviar solicitud'}</button>
   </div></div>`;
 };
 
+// Un solo envío a la vez: mientras se espera la respuesta, la pantalla puede volver a dibujarse (avisos en vivo)
+// y el botón debe seguir bloqueado; si no, un segundo clic creaba otra cotización.
 ACC.enviarSolicitud = async el => {
+  if (window.FC_ENVIANDO) return;
   const f = window.FC, falta = [];
   const nombres = { razon: 'Razón social o nombre', ruc: 'RUC o cédula', contacto: 'Contacto', cargo: 'Cargo', telefono: 'Teléfono', correo: 'Correo', ciudad: 'Ciudad', direccion: 'Dirección', alcance: 'Alcance del proyecto', edificacion: 'Tipo de edificación', ambiente: 'Condiciones ambientales' };
   Object.entries(nombres).forEach(([k, l]) => { if (!String(f[k] || '').trim()) falta.push(l); });
@@ -102,13 +105,14 @@ ACC.enviarSolicitud = async el => {
   }
   const envio = { ...f, ruc: f.ruc.replace(/\s|-/g, ''), correo: f.correo.trim(),
     telefono: `${f.pais && f.pais !== 'otro' ? f.pais + ' ' : ''}${String(f.telefono).replace(/[\s()-]/g, '')}` };
-  el.disabled = true; el.textContent = 'Enviando…';
+  window.FC_ENVIANDO = true; el.disabled = true; el.textContent = 'Enviando…';
   try {
     window.FC_RES = await crearSolicitud(envio);
     window.FC = { pais: '+593' };
+    window.FC_ENVIANDO = false;
     if (MODO === 'nube' && DB && SESION && !DB.cots.some(c => c.id === window.FC_RES.id)) await cargarNube();
   } catch (e) {
-    el.disabled = false; el.textContent = 'Enviar solicitud';
+    window.FC_ENVIANDO = false; el = document.querySelector('[data-act="enviarSolicitud"]') || el; el.disabled = false; el.textContent = 'Enviar solicitud';
     document.getElementById('fc-err').innerHTML = `<div class="alerta er" role="alert"><span>!</span><div>No se pudo enviar la solicitud. Revisa tu conexión e inténtalo otra vez.</div></div>`;
     return;
   }

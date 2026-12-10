@@ -120,8 +120,10 @@ function marcarGuardado(ok) {
 }
 
 // Cambios hechos por otras personas llegan en tiempo real
+let CANAL = null;
 function suscribir() {
-  SB.channel('rackers')
+  if (CANAL) return;   // una sola suscripción aunque se cierre y abra sesión
+  CANAL = SB.channel('rackers')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cotizaciones' }, p => {
       const d = p.new?.datos; if (!d) return;
       const i = DB.cots.findIndex(c => c.id === d.id);
