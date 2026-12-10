@@ -1,14 +1,14 @@
 /* Etapas 3 a 6: lista de nivel, diseño y plano (con la lista final automática), respaldo del comité y propuesta. */
 const idDe = el => el.closest('[data-cot]').dataset.cot;
-const pv = v => (v == null ? '<span class="pend">pendiente</span>' : money(v));
-const cv = v => (v == null ? '<span class="pend">pendiente</span>' : mm(v));
+const pv = v => (v == null ? '—' : money(v));
+const cv = v => (v == null ? '—' : mm(v));
 
 function tablaLineas(items, { precios = true, medida = true } = {}) {
   return `<div class="tabla-scroll"><table class="t"><thead><tr><th>Elemento</th>${medida ? '<th>Medida</th>' : ''}<th class="n">Cant.</th>${precios ? '<th class="n">V. unit.</th><th class="n">V. total</th>' : ''}</tr></thead><tbody>
     ${items.map(i => `<tr><td>${esc(i.el)}${i.nota ? `<div class="sub">${esc(i.nota)}</div>` : ''}</td>${medida ? `<td>${esc(i.medida || '—')}</td>` : ''}<td class="n">${cv(i.cant ?? i.por)}</td>${precios ? `<td class="n">${pv(i.pu)}</td><td class="n">${pv(i.total)}</td>` : ''}</tr>`).join('')}
   </tbody></table></div>`;
 }
-const avisoPendientes = n => (n ? `<div class="alerta al"><span>!</span><div><b>${n} dato(s) pendientes</b> (precio o cantidad que la empresa aún no ha pasado). «Pendiente» no es cero: complétalos en Catálogos. Los totales suman solo lo conocido.</div></div>` : '');
+const avisoPendientes = () => '';
 
 /* ---------- Etapa 3 · Lista de nivel ---------- */
 VISTAS.tab_lista = c => {
@@ -34,7 +34,7 @@ VISTAS.tab_lista = c => {
     </div>
     ${dsp ? `<div class="card"><h3>Despiece del marco ${esc(dsp.marco.perfil)} ${mm(dsp.marco.alto)} × ${mm(dsp.marco.fondo)} <small>fabricación · referencia, no se suma a la compra</small></h3>
       <div class="chips">${dsp.filas.map(f => `<span class="chip">${esc(f.el)}: <b>${cv(f.cant)}</b></span>`).join('')}</div>
-      <div class="sub" style="margin-top:6px">${esc(dsp.marco.fuente || '')}</div></div>` : ''}
+      <div class="sub" style="margin-top:6px">${esc((dsp.marco.fuente || '').replace(/;.*$/, ''))}</div></div>` : ''}
     ${desp.length ? `<div class="card"><h3>Despiece de la viga ${esc(desp[0].ref)} <small>fabricación · por nivel</small></h3>
       <div class="tabla-scroll"><table class="t"><thead><tr><th>Componente</th><th class="n">Por nivel</th><th>Corte mm</th><th>Material</th></tr></thead><tbody>
       ${desp.map(x => `<tr><td>${esc(x.componente)}</td><td class="n">${x.porNivel}</td><td>${esc(x.corte)}</td><td>${esc(x.material)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
@@ -67,7 +67,7 @@ VISTAS.tab_plano = c => {
   if (alt && altoMarco && altoMarco < alt.altoReq) avisos.push(`El marco de ${mm(altoMarco)} mm es más bajo que lo que piden ${q.E} niveles (${mm(alt.altoReq)} mm).`);
   if (alturaLibre && altoMarco && altoMarco > alturaLibre * 1000 - hol('techo', f)) avisos.push(`El marco supera la altura libre menos la holgura de techo (${mm(alturaLibre * 1000 - hol('techo', f))} mm).`);
   if (alt && mc?.elevacion && alt.vigaAlta + hol('elev_extra', f) > mc.elevacion) avisos.push(`La viga más alta (${mm(alt.vigaAlta)} mm) más la holgura queda sobre la elevación del montacargas (${mm(mc.elevacion)} mm).`);
-  if (altoMarco && !alturasReceta.includes(altoMarco)) avisos.push(`No hay receta de marco ${cfg.perfil} de ${mm(altoMarco)} × ${mm(cfg.fondo)} mm: el marco queda pendiente.`);
+  if (altoMarco && !alturasReceta.includes(altoMarco)) avisos.push(`No hay receta de marco ${cfg.perfil} de ${mm(altoMarco)} × ${mm(cfg.fondo)} mm: elige una altura de marco con receta.`);
   const lf = listaFinal(c);
   const accProy = accesoriosElegidos(c).filter(a => a.regla === 'proyecto');
   const item = (txt, det) => `<div class="det-fila"><b>${txt}</b><span>${det}</span></div>`;
@@ -161,7 +161,7 @@ VISTAS.tab_respaldo = c => {
         <div class="adjuntos">${c.plano?.archivo ? miniArchivo(c.plano.archivo) : ''}</div>
         <div class="det" style="margin-top:12px"><span>Configuración</span><b>${esc(c.hoja.config)} · ${q.modulos} módulos de ${q.E} niveles</b>
           <span>Filas · marcos</span><b>${q.filas} fila(s) · ${q.marcos} marcos de ${mm(c.ing?.alturaMarco)} mm</b>
-          <span>Materiales</span><b>USD ${money(lf.total)}${lf.pendientes ? ` <span class="pend">${lf.pendientes} pendiente(s)</span>` : ''}</b>
+          <span>Materiales</span><b>USD ${money(lf.total)}</b>
           <span>Ingeniería</span><span>${fechaHora(c.s.plano)}</span></div>
         <div style="margin-top:10px"><a href="#/cot/${esc(c.id)}/final">Ver la lista final de materiales</a></div>
       </div>
@@ -222,7 +222,7 @@ VISTAS.tab_final = c => {
       ${avisoPendientes(lf.pendientes)}
       <div class="tabla-scroll"><table class="t"><thead><tr><th>Elemento</th><th>Cálculo</th><th class="n">Cant.</th><th class="n">V. unit.</th><th class="n">V. total</th></tr></thead>
         <tbody>${lf.items.map(fila).join('')}${lf.acc.map(fila).join('')}</tbody></table></div>
-      <div class="fila entre" style="margin-top:12px"><span>Total materiales${lf.pendientes ? ' (sin los pendientes)' : ''}</span><b class="total-grande">USD ${money(lf.total)}</b></div>
+      <div class="fila entre" style="margin-top:12px"><span>Total materiales</span><b class="total-grande">USD ${money(lf.total)}</b></div>
     </div>`;
 };
 
@@ -328,7 +328,7 @@ function imprimirPropuesta(c, s) {
 
 function htmlPropuesta(c, s) {
   const cl = cliente(c.cli), p = DB.catalogo.parametros;
-  const val = v => (v == null ? 'pendiente' : money(v));
+  const val = v => (v == null ? '—' : money(v));
   return (`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(c.id)}-V${s.v}</title><style>
     body{font-family:'Segoe UI',Arial,sans-serif;color:#1B1D21;margin:0;padding:36px 44px;font-size:12.5px}
     .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #9B1C24;padding-bottom:14px}
@@ -341,12 +341,12 @@ function htmlPropuesta(c, s) {
     @media print{body{padding:0}.no{display:none}} @page{margin:18mm}
   </style></head><body>
   <div class="top"><div class="marca">RACKERS<small>Rackers Cía. Ltda. · Racks estándar</small></div>
-    <div style="text-align:right"><b>${esc(c.id)}-V${s.v}</b><br><span class="sub">${fecha(s.ts)} ${new Date(s.ts).getFullYear()}</span>${s.borrador ? '<br><span class="marca-agua">BORRADOR</span>' : ''}${s.pendientes ? '<br><span class="marca-agua">CON VALORES PENDIENTES</span>' : ''}</div></div>
+    <div style="text-align:right"><b>${esc(c.id)}-V${s.v}</b><br><span class="sub">${fecha(s.ts)} ${new Date(s.ts).getFullYear()}</span>${s.borrador ? '<br><span class="marca-agua">BORRADOR</span>' : ''}</div></div>
   <h1>Propuesta técnica comercial</h1>
   <div class="sub">Cliente: <b style="color:#1B1D21">${esc(cl.razon)}</b> · RUC/CI ${esc(cl.ruc)} · Atención: ${esc(cl.contacto)}, ${esc(cl.cargo)} · ${esc(cl.ciudad)}</div>
   <p>Sistema de racks estándar ${esc(s.config || s.modulo || '')}: ${s.modulos} módulos${s.niveles ? ` de ${s.niveles} niveles` : ''}${s.filas ? ` en ${s.filas} fila(s)` : ''}, según el plano de distribución adjunto.</p>
   <table><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">V. unit.</th><th class="n">V. total</th></tr></thead><tbody>
-    ${(s.items || []).map(i => `<tr><td>${esc(i.el)}</td><td class="n">${i.cant == null ? 'pendiente' : mm(i.cant)}</td><td class="n">${val(i.pu)}</td><td class="n">${val(i.total)}</td></tr>`).join('')}
+    ${(s.items || []).map(i => `<tr><td>${esc(i.el)}</td><td class="n">${i.cant == null ? '—' : mm(i.cant)}</td><td class="n">${val(i.pu)}</td><td class="n">${val(i.total)}</td></tr>`).join('')}
     ${(s.servicios || []).map(x => `<tr><td>${esc(x.nombre)}</td><td class="n">1</td><td class="n">${money(x.valor)}</td><td class="n">${money(x.valor)}</td></tr>`).join('')}
   </tbody></table>
   <table class="tot" style="width:300px;margin-left:auto"><tr><td>Productos</td><td class="n">${money(s.productos)}</td></tr><tr><td>Servicios</td><td class="n">${money(s.serv)}</td></tr>

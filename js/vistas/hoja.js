@@ -99,13 +99,12 @@ VISTAS.tab_hoja = c => {
 
     <div class="apartado">
       <h4><span class="num">4</span>Configuración estándar por nivel <span class="pill prio">Prioridad 2</span></h4>
-      <div class="sub">${h.peso ? `${clase} · ${esc(unidadTxt)}` : 'Escribe el peso por nivel para filtrar.'} · Modo ${esc(par.modo.toLowerCase())}${par.modo === 'Simulación' ? ' (compara la carga objetivo; Ingeniería valida después)' : ' (solo configuraciones aprobadas por Ingeniería)'}</div>
+      <div class="sub">${h.peso ? `${clase} · ${esc(unidadTxt)}` : 'Escribe el peso por nivel para filtrar.'}</div>
       <div class="modulos">${evals.sort((a, b) => b.ok - a.ok).map(({ cfg: k, ok, pendiente, motivos, avisos, n }) => `
         <button type="button" class="mod ${h.config === k.codigo ? 'sel' : ''} ${ok ? '' : 'no'}" ${ok ? `data-act="elegirConfig" data-m="${esc(k.codigo)}"` : 'disabled'} aria-pressed="${h.config === k.codigo}">
           <b>${esc(k.codigo)}${h.config === k.codigo ? ' ✓' : ''} <small style="font-weight:500">${esc(k.familia)} · ${esc(k.clase)}</small></b>
           <small>${mm(k.capacidad)} kg/nivel · viga ${esc(k.viga)} de ${mm(k.largo)} mm · fondo ${mm(k.fondo)} mm</small>
           <small>Perfil ${esc(k.perfil)}${n != null && n > 0 ? ` · ${n} ${d.unidad === 'pallet' ? 'pallet(s)' : 'caja(s)'} por nivel` : ''}</small>
-          ${pendiente && ok ? '<small style="color:var(--alerta)">Pendiente de validación técnica</small>' : ''}
           ${!ok ? `<small style="color:var(--error)">Bloqueada: ${esc(motivos.join('; '))}</small>` : ''}
           ${ok && avisos.length ? `<small style="color:var(--alerta)">⚠ ${esc(avisos.join('; '))}</small>` : ''}
         </button>`).join('')}</div>

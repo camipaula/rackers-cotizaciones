@@ -5,7 +5,7 @@ const ESQ = {
     ['codigo', 'Código'], ['familia', 'Familia'], ['clase', 'Clase'], ['capacidad', 'kg/nivel', 'n'], ['capAprobada', 'Cap. aprobada', 'n'], ['aprobada', 'Aprobada', 'b'],
     ['largo', 'Largo viga', 'n'], ['alto', 'Alto ref. marco', 'n'], ['fondo', 'Fondo', 'n'], ['perfil', 'Perfil'], ['espMarco', 'Esp. marco', 'n'], ['viga', 'Viga'], ['espViga', 'Esp. viga'],
     ['refCarga', 'Ref. carga viga'], ['vigasNivel', 'Vigas/nivel', 'n'], ['extremosNivel', 'Extremos/nivel', 'n'], ['segurosNivel', 'Seguros/nivel', 'n'], ['apoyo', 'Apoyo']] },
-  marcos: { titulo: 'Recetas por marco completo', nota: 'Cantidades por marco. Precio = marco completo. Vacío = pendiente.', cols: [
+  marcos: { titulo: 'Recetas por marco completo', nota: 'Cantidades por marco. Precio = marco completo.', cols: [
     ['perfil', 'Perfil'], ['alto', 'Alto', 'n'], ['fondo', 'Fondo', 'n'], ['esp', 'Esp.', 'n'], ['perfilIzq', 'Perfil izq.', 'n'], ['perfilDer', 'Perfil der.', 'n'], ['riostraH', 'Riostra horiz.', 'n'], ['riostraD', 'Riostra diag.', 'n'],
     ['baseRiostra', 'Base riostra', 'n'], ['soporteRiostra', 'Soporte riostra', 'n'], ['placaBase', 'Placa base', 'n'], ['pernos', 'Pernos', 'n'], ['tuercas', 'Tuercas', 'n'], ['anclajes', 'Anclajes', 'n'], ['precio', 'Precio USD', 'n'], ['fuente', 'Fuente']] },
   vigas: { titulo: 'Precios de vigas completas', nota: 'Una fila por referencia y largo (incluye sus extremos de conexión).', cols: [['viga', 'Viga'], ['largo', 'Largo mm', 'n'], ['precio', 'Precio USD', 'n']] },
@@ -41,18 +41,16 @@ VISTAS.catalogos = () => {
       <fieldset ${ed ? '' : 'disabled'} style="margin-top:10px"><div class="tabla-scroll"><table class="t"><thead><tr>${e.cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>
       ${cat[k].map((r, i) => `<tr>${e.cols.map(([f, l, t]) => `<td>${
         t === 'b' ? `<input type="checkbox" ${r[f] ? 'checked' : ''} data-act-change="catSet" data-path="${k}.${i}.${f}" data-tipo="b" aria-label="${l}">`
-        : `<input ${t === 'n' ? `type="number" step="any" class="cant ${r[f] == null || r[f] === '' ? 'pendiente' : ''}" placeholder="pendiente"` : 'class="txt-cat"'} value="${esc(r[f] ?? '')}" data-act-change="catSet" data-path="${k}.${i}.${f}" data-tipo="${t || 's'}" aria-label="${l}">`
+        : `<input ${t === 'n' ? `type="number" step="any" class="cant" placeholder="—"` : 'class="txt-cat"'} value="${esc(r[f] ?? '')}" data-act-change="catSet" data-path="${k}.${i}.${f}" data-tipo="${t || 's'}" aria-label="${l}">`
       }</td>`).join('')}<td><button class="btn sec mini" data-act="catQuitar" data-k="${k}" data-i="${i}" aria-label="Quitar fila">×</button></td></tr>`).join('')}
       </tbody></table></div>
       <button class="btn sec mini" data-act="catAgregar" data-k="${k}" style="margin-top:8px">＋ Agregar fila</button></fieldset></details>`;
   };
   const lista = (path, l) => `<label class="campo"><span>${l}</span><input value="${esc((getPath(cat, path) || []).join(', '))}" data-act-change="catLista" data-path="${path}" ${path.startsWith('pesos') ? 'data-num="1"' : ''}></label>`;
-  const p = cat.parametros, pend = pendientesCatalogo();
+  const p = cat.parametros;
   const num = (path, l, step = 'any') => `<label class="campo"><span>${l}</span><input type="number" step="${step}" value="${esc(getPath(cat, path))}" data-act-change="catSet" data-path="${path}" data-tipo="n"></label>`;
   return { titulo: 'Catálogos', html: `
-    <div class="alerta ${pend.length ? 'al' : 'ok'}"><span>${pend.length ? '!' : '✓'}</span><div>${pend.length
-      ? `<b>${pend.length} dato(s) pendientes</b> que la empresa todavía no ha pasado. Mientras falten, las listas los muestran como «pendiente» y los totales suman solo lo conocido.<details><summary class="sub" style="cursor:pointer">Ver cuáles</summary><ul>${pend.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`
-      : 'Catálogo completo.'}${ed ? '' : ' · Solo lectura: lo editan Ingeniería y diseño o Gerencia.'}</div></div>
+    ${ed ? '' : '<div class="alerta in"><span>i</span><div>Solo lectura: lo editan Ingeniería y diseño o Gerencia.</div></div>'}
     <div class="fila"><button class="btn sec" data-act="exportar">Exportar datos (JSON)</button>
       ${ed ? `<label class="btn sec">Importar datos (JSON)<input type="file" accept=".json" data-subir="importar" hidden></label>
       ${ROL === 'gerente' || MODO === 'local' ? `<button class="btn sec" data-act="restablecer">Cargar cotizaciones de ejemplo</button>
@@ -80,7 +78,7 @@ VISTAS.catalogos = () => {
 document.addEventListener('toggle', e => { const k = e.target.dataset?.cat; if (k) window.CAT_ABIERTO[k] = e.target.open; }, true);
 
 ACC.catSet = el => {
-  if (el.dataset.tipo === "n" && el.value.trim() === "") { setPath(DB.catalogo, el.dataset.path, null); guardar(); render(); return toast("Marcado como pendiente"); }
+  if (el.dataset.tipo === "n" && el.value.trim() === "") { setPath(DB.catalogo, el.dataset.path, null); guardar(); render(); return toast("Catálogo actualizado"); }
   let v = el.dataset.tipo === 'b' ? el.checked : el.value;
   if (el.dataset.tipo === 'n') v = Number(String(v).replace(',', '.')) || 0;
   setPath(DB.catalogo, el.dataset.path, v); guardar(); el.classList.remove('pendiente'); toast('Catálogo actualizado');

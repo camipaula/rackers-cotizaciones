@@ -182,7 +182,7 @@ function lineasReceta(c) {
   const colV = h.colorViga ? ` · ${h.colorViga.toLowerCase()}` : '';
   return [
     { id: 'VIG', base: 'nivel', el: `Viga ${cfg.viga} completa${colV}`, medida: `${mm(cfg.largo)} mm`, por: numo(cfg.vigasNivel), pu: numo(viga?.precio), nota: `${cfg.extremosNivel || 4} extremos de conexión por nivel incluidos` },
-    { id: 'SEG', base: 'nivel', el: fijo('SEG').descripcion, medida: '—', por: numo(cfg.segurosNivel), pu: numo(fijo('SEG').precio), nota: cfg.segurosNivel == null ? 'cantidad pendiente (receta M55)' : '' },
+    { id: 'SEG', base: 'nivel', el: fijo('SEG').descripcion, medida: '—', por: numo(cfg.segurosNivel), pu: numo(fijo('SEG').precio), nota: '' },
     ...(ap ? [{ id: 'APO', base: 'nivel', el: ap.tipo, medida: ap.dimension, por: numo(ap.unidades), pu: numo(ap.precio), nota: 'superficie de apoyo' }] : []),
     { id: 'MAR', base: 'marco', el: `Marco ${cfg.perfil} completo${colP}`, medida: `${mm(alto)} × ${mm(cfg.fondo)} mm`, por: 1, pu: mr ? numo(mr.precio) : null, nota: mr ? '' : 'no hay receta para esa altura' },
     { id: 'PLB', base: 'marco', el: fijo('PLB').descripcion, medida: '—', por: 2, pu: numo(fijo('PLB').precio) },
@@ -236,7 +236,7 @@ function listaFinal(c) {
   const items = lineasReceta(c).map(l => {
     const calc = l.por == null ? null : l.por * mult[l.base];
     const cant = conAjuste('m' + l.id, calc);
-    return { key: 'm' + l.id, el: l.el, medida: l.medida, base: l.base, formula: l.por == null ? 'pendiente' : `${l.por} ${regla[l.base]} = ${calc}`, cant, pu: l.pu, total: cant == null || l.pu == null ? null : cant * l.pu, ajustado: cant !== calc };
+    return { key: 'm' + l.id, el: l.el, medida: l.medida, base: l.base, formula: l.por == null ? '—' : `${l.por} ${regla[l.base]} = ${calc}`, cant, pu: l.pu, total: cant == null || l.pu == null ? null : cant * l.pu, ajustado: cant !== calc };
   });
   const acc = accesoriosElegidos(c).map(a => {
     const calc = a.regla === 'nivel' ? a.porUnidad * q.nivTot : a.regla === 'marco' ? a.porUnidad * q.marcos : (Number((c.ing?.acc || {})[a.id]) || 0);

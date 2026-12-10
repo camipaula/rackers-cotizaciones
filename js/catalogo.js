@@ -26,10 +26,10 @@ window.CATALOGO_INICIAL = {
   // Recetas POR MARCO completo (clave = perfil|alto|fondo|espesor). precio = precio del marco completo.
   marcos: [
     { perfil: 'G100',         alto: 5000, fondo: 1100, esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: 3,    riostraD: 7,    baseRiostra: 12,   soporteRiostra: 12,   placaBase: 2,    pernos: 12,   tuercas: 12,   anclajes: 4,    precio: null, fuente: 'OT 836: receta G100 5000×1100; montaje por validar' },
-    { perfil: 'M55 nacional', alto: 2400, fondo: 450,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9: perfiles; receta restante pendiente' },
-    { perfil: 'M55 nacional', alto: 2400, fondo: 600,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9: perfiles; receta restante pendiente' },
-    { perfil: 'M55 nacional', alto: 2000, fondo: 350,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9: perfiles; receta restante pendiente' },
-    { perfil: 'M55 nacional', alto: 2000, fondo: 300,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9: perfiles; receta restante pendiente' }
+    { perfil: 'M55 nacional', alto: 2400, fondo: 450,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9' },
+    { perfil: 'M55 nacional', alto: 2400, fondo: 600,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9' },
+    { perfil: 'M55 nacional', alto: 2000, fondo: 350,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9' },
+    { perfil: 'M55 nacional', alto: 2000, fondo: 300,  esp: 2, perfilIzq: 1, perfilDer: 1, riostraH: null, riostraD: null, baseRiostra: null, soporteRiostra: null, placaBase: null, pernos: null, tuercas: null, anclajes: null, precio: null, fuente: 'Fichas M55 p. 8–9' }
   ],
 
   // Precio de cada viga completa (referencia + largo). Pendiente hasta que la empresa lo pase.
