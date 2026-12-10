@@ -125,7 +125,7 @@ function suscribir() {
   if (CANAL) return;   // una sola suscripción aunque se cierre y abra sesión
   CANAL = SB.channel('rackers')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cotizaciones' }, p => {
-      const d = p.new?.datos; if (!d) return;
+      const d = p.new?.datos; if (!d || !DB) return;
       const i = DB.cots.findIndex(c => c.id === d.id);
       if (i >= 0 && SNAP.cots[d.id] !== JSON.stringify(DB.cots[i])) return;   // tengo cambios sin subir: gana lo mío
       if (i >= 0) DB.cots[i] = d; else DB.cots.push(d);
@@ -133,14 +133,14 @@ function suscribir() {
       repintar();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'clientes' }, p => {
-      const d = p.new?.datos; if (!d) return;
+      const d = p.new?.datos; if (!d || !DB) return;
       const i = DB.clientes.findIndex(c => c.id === d.id);
       if (i >= 0) DB.clientes[i] = d; else DB.clientes.push(d);
       SNAP.clientes[d.id] = JSON.stringify(d);
       repintar();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'notificaciones' }, p => {
-      const d = p.new?.datos; if (!d) return;
+      const d = p.new?.datos; if (!d || !DB) return;
       const i = DB.notifs.findIndex(n => n.id === d.id);
       const nueva = i < 0;
       if (i >= 0) DB.notifs[i] = d; else DB.notifs.unshift(d);
