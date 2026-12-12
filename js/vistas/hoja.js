@@ -63,11 +63,7 @@ VISTAS.tab_hoja = c => {
         <div class="sub"><b>Mercadería</b> · ocupa el mismo frente y profundidad que el pallet</div>
         <div class="grid3">${H.txt('merAlt', 'Altura de la mercadería (mm)', 'ej. 1200', true, 'number')}
           ${H.auto('Pallet con carga · altura', d.A && numo(h.merAlt) ? mm(d.A) + ' mm (calculado)' : '—')}
-          ${H.auto('Pallet con carga · frente × profundidad', numo(h.psLong) ? `${mm(d.B)} × ${mm(d.C)} mm` : '—')}</div>
-        <label class="check"><input type="checkbox" data-k="hoja.merSobresale" data-rr ${h.merSobresale ? 'checked' : ''}> La mercadería sobresale del pallet</label>
-        ${h.merSobresale ? `<div class="grid3">${H.txt('merLong', 'Frente de la mercadería (mm)', '', true, 'number')}${H.txt('merProf', 'Profundidad de la mercadería (mm)', '', true, 'number')}
-          <label class="check" style="align-self:end"><input type="checkbox" data-k="hoja.merAutorizada" data-rr ${h.merAutorizada ? 'checked' : ''}> Excepción autorizada por Ingeniería</label></div>
-          ${((numo(h.merLong) || 0) > (numo(h.psLong) || 0) || (numo(h.merProf) || 0) > (numo(h.psProf) || 0)) && !h.merAutorizada ? '<div class="alerta er"><span>!</span><div><b>Bloqueado:</b> la mercadería excede el pallet. Solo sigue con una excepción autorizada.</div></div>' : ''}` : ''}` : ''}
+          ${H.auto('Pallet con carga · frente × profundidad', numo(h.psLong) ? `${mm(d.B)} × ${mm(d.C)} mm` : '—')}</div>` : ''}
       ${manual ? `
         <div class="grid3">${H.sel('cajaTipo', [...cat.cajas.map(p => ({ v: p.nombre, l: p.nombre })), { v: 'Caja personalizada', l: 'Caja personalizada' }], 'Tipo de caja o unidad', '', true, 'elegirCaja')}</div>
         <div class="grid3">${h.cajaTipo === 'Caja personalizada'

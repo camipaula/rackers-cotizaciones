@@ -65,10 +65,8 @@ function clasificar(peso) {
 function dimsCarga(h) {
   if (h.manipulacion === 'Pallet') {
     const A = (numo(h.psAlt) || 0) + (numo(h.merAlt) || 0);
-    // La mercadería ocupa el mismo largo y fondo que el pallet, salvo excepción autorizada
-    const sob = h.merSobresale && h.merAutorizada;
-    const B = sob ? Math.max(numo(h.psLong) || 0, numo(h.merLong) || 0) : numo(h.psLong);
-    const C = sob ? Math.max(numo(h.psProf) || 0, numo(h.merProf) || 0) : numo(h.psProf);
+    // La mercadería ocupa el mismo largo y fondo que el pallet (nunca sobresale)
+    const B = numo(h.psLong), C = numo(h.psProf);
     return { B: B || null, C: C || null, A: A || null, unidad: 'pallet' };
   }
   if (h.manipulacion === 'Manual') return { B: numo(h.cjLong), C: numo(h.cjProf), A: numo(h.cjAlt), unidad: 'caja' };
@@ -280,10 +278,6 @@ function faltantesHoja(c) {
     req(h.palletTipo, '1 · Tipo de pallet');
     req(numo(h.psLong) && numo(h.psProf) && numo(h.psAlt), '1 · Medidas del pallet vacío');
     req(numo(h.merAlt), '1 · Altura de la mercadería');
-    if (h.merSobresale) {
-      req(numo(h.merLong) && numo(h.merProf), '1 · Medidas de la mercadería que sobresale');
-      if ((numo(h.merLong) || 0) > (numo(h.psLong) || 0) || (numo(h.merProf) || 0) > (numo(h.psProf) || 0)) req(h.merAutorizada, '1 · La mercadería excede el pallet: falta la excepción autorizada');
-    }
   } else if (h.manipulacion === 'Manual') {
     req(h.cajaTipo, '1 · Tipo de caja');
     req(numo(h.cjLong) && numo(h.cjProf) && numo(h.cjAlt), '1 · Medidas de la caja');
