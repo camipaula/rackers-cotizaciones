@@ -166,7 +166,7 @@ function vistaLogin() {
   const recuperar = window.RECUPERAR;
   return `<div class="publico"><div class="caja" style="max-width:420px">
     <div class="encab"><div class="marca"><i><b></b><b></b><b></b><b></b></i>RACKERS</div>
-      <h1>${recuperar ? 'Nueva contraseña' : 'Sistema de cotizaciones'}</h1><p>${recuperar ? 'Escribe tu nueva contraseña.' : 'Ingresa con tu usuario de Rackers.'}</p></div>
+      <h1>${recuperar ? 'Nueva contraseña' : 'Sistema Automatizado de Ventas - Racks Estándar'}</h1><p>${recuperar ? 'Escribe tu nueva contraseña.' : 'Ingresa con tu usuario de Rackers.'}</p></div>
     <form class="card" style="display:grid;gap:12px" id="formLogin">
       ${recuperar ? '' : `<label class="campo"><span>Correo</span><input id="lg-correo" type="email" autocomplete="username" required></label>`}
       <label class="campo"><span>${recuperar ? 'Nueva contraseña' : 'Contraseña'}</span><input id="lg-clave" type="password" autocomplete="${recuperar ? 'new-password' : 'current-password'}" minlength="6" required></label>

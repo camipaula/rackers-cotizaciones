@@ -1,4 +1,4 @@
-# Rackers · Sistema de cotizaciones (proceso ideal TO-BE)
+# Rackers · Sistema Automatizado de Ventas - Racks Estándar
 
 Aplicación web del proceso ideal de cotización de racks estándar: las 6 etapas, del formulario del cliente a la propuesta en PDF, atados a un código único (CLI / COT).
 

@@ -41,7 +41,7 @@ function render() {
   <div class="app" id="app">
     <nav class="lat" aria-label="Menú principal">
       <div class="marca"><i><b></b><b></b><b></b><b></b></i>RACKERS</div>
-      <div class="marca-sub">Sistema de cotizaciones</div>
+      <div class="marca-sub">Sistema Automatizado de Ventas - Racks Estándar</div>
       ${menu}
       <div class="pie">${MODO === 'nube'
         ? `${esc(usuario().nombre)} · ${esc(usuario().cargo)}<br><span id="estadoNube" class="estado-nube ok">● Guardado</span><br><button class="btn sec mini" data-act="salir" style="margin-top:8px">Cerrar sesión</button>`
